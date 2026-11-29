@@ -141,15 +141,15 @@ jobs:
         timeout-minutes: 3
 
       # The extension and NuGet.org jobs read the package from here; the digest above is what they
-      # check it against. When either fails it stays for a re-run of the failed jobs, and three days
-      # leave room for an approval or a re-run after a day's wait.
+      # check it against. When either fails it stays for a day, for a re-run of the failed jobs; an
+      # approval or a re-run later than that needs a new dispatch.
       - name: Hand the package to the publishing jobs
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: templates-package
           path: nupkg/*.nupkg
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
         timeout-minutes: 3
 
   # NuGet.org trusted publishing: the job proves its identity with GitHub's OIDC token and receives a
@@ -385,7 +385,7 @@ jobs:
           name: templates-extension
           path: extension/*.vsix
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
         timeout-minutes: 3
 
   # Visual Studio Marketplace trusted publishing: the job exchanges GitHub's OIDC token for a
@@ -567,7 +567,7 @@ jobs:
               Write-Output "::error title=Visual Studio Marketplace::The Marketplace could not be reached for the token exchange ($($_.Exception.Message)). Skipped step: none; re-run the failed job"
               exit 1
             }
-            Write-Output "::error title=Visual Studio Marketplace trusted publishing::The Marketplace issued no credential for this run (HTTP $status): $reason Skipped step: on https://marketplace.visualstudio.com/manage open the publisher $publisherName, select Trusted Publishing and check the policy names repository owner Abblix, repository Templates, workflow publish-templates.yml and environment publish-packages and is active; then re-run the failed job, or dispatch the workflow anew when the run is older than the three days its artifacts are kept"
+            Write-Output "::error title=Visual Studio Marketplace trusted publishing::The Marketplace issued no credential for this run (HTTP $status): $reason Skipped step: on https://marketplace.visualstudio.com/manage open the publisher $publisherName, select Trusted Publishing and check the policy names repository owner Abblix, repository Templates, workflow publish-templates.yml and environment publish-packages and is active; then re-run the failed job, or dispatch the workflow anew when the run is older than the day its artifacts are kept"
             exit 1
           }
           $credential = $exchange.credential
