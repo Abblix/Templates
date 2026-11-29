@@ -141,8 +141,8 @@ jobs:
         timeout-minutes: 3
 
       # The extension and NuGet.org jobs read the package from here; the digest above is what they
-      # check it against. The cleanup job deletes it once they succeeded; after a failure it stays,
-      # and three days leave room for an approval or a re-run after a day's wait.
+      # check it against. When either fails it stays for a re-run of the failed jobs, and three days
+      # leave room for an approval or a re-run after a day's wait.
       - name: Hand the package to the publishing jobs
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -616,8 +616,6 @@ jobs:
           disable-telemetry: true
         timeout-minutes: 3
 
-      # The listing is read again after the deletions, since only an empty listing shows the
-      # artifact gone.
       - name: Delete the artifacts every reader is done with
         env:
           GH_TOKEN: ${{ github.token }}
