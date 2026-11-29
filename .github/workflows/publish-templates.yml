@@ -141,7 +141,8 @@ jobs:
         timeout-minutes: 3
 
       # The extension and NuGet.org jobs read the package from here; the digest above is what they
-      # check it against. Three days leave room for an approval or a re-run after a day's wait.
+      # check it against. The cleanup job deletes it once they succeeded; after a failure it stays,
+      # and three days leave room for an approval or a re-run after a day's wait.
       - name: Hand the package to the publishing jobs
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -591,4 +592,65 @@ jobs:
         uses: actions/attest-build-provenance@a2bbfa25375fe432b6a289bc6b6cd05ecd0c4c32 # v4.1.0
         with:
           subject-path: 'extension/*.vsix'
+        timeout-minutes: 3
+
+  # The two artifacts only carry files between the jobs of this run, so they are deleted once every
+  # job that reads them succeeded, or was skipped by its own condition (a dry run, a version already
+  # on NuGet.org). After any other outcome they stay, so re-running the failed jobs still finds them,
+  # and their retention removes them later.
+  cleanup:
+    name: Delete the hand-off artifacts
+    needs: [pack, extension, nuget, marketplace]
+    # Both artifacts exist only once the extension job succeeded.
+    if: ${{ !cancelled() && needs.extension.result == 'success' }}
+    # Every job of a public repository runs on a GitHub-hosted runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # delete this run's artifacts
+    steps:
+      - name: Harden runner (audit egress)
+        uses: step-security/harden-runner@9af89fc71515a100421586dfdb3dc9c984fbf411 # v2.19.4
+        with:
+          egress-policy: audit
+          disable-telemetry: true
+        timeout-minutes: 3
+
+      # The listing is read again after the deletions, since only an empty listing shows the
+      # artifact gone.
+      - name: Delete the artifacts every reader is done with
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          PACKAGE_DONE: >-
+            ${{ needs.nuget.result == 'success' ||
+            (needs.nuget.result == 'skipped' && (inputs.dry_run || needs.pack.outputs.on_nuget == 'true')) }}
+          EXTENSION_DONE: >-
+            ${{ needs.marketplace.result == 'success' ||
+            (needs.marketplace.result == 'skipped' && inputs.dry_run) }}
+        run: |
+          set -Eeuo pipefail
+          trap 'echo "::error title=Artifact cleanup::A call deleting this run'"'"'s hand-off artifacts failed; the log above names it. Both registries are unaffected; re-run this job, or leave the artifacts to their retention"' ERR
+          list_ids() {
+            gh api --paginate "repos/$REPOSITORY/actions/runs/$RUN_ID/artifacts?name=$1&per_page=100" --jq '.artifacts[].id'
+          }
+          delete_artifact() {
+            local name=$1 ids id left
+            ids=$(list_ids "$name")
+            for id in $ids; do
+              gh api -X DELETE "repos/$REPOSITORY/actions/artifacts/$id"
+            done
+            left=$(list_ids "$name")
+            if [ -n "$left" ]; then
+              echo "::error title=Artifact cleanup::The $name artifact of this run is still listed after its deletion (ids: $(echo "$left" | tr '[:space:]' ' ')). Both registries are unaffected; re-run this job to delete it again, or leave it to its retention"
+              exit 1
+            fi
+            echo "Deleted $(wc -w <<< "$ids") $name artifact(s); none is listed any more"
+          }
+          keep_artifact() {
+            echo "Kept $1: a job reading it did not succeed, so re-running the failed jobs still finds it; its retention removes it later"
+          }
+          if [ "$PACKAGE_DONE" = true ]; then delete_artifact templates-package; else keep_artifact templates-package; fi
+          if [ "$EXTENSION_DONE" = true ]; then delete_artifact templates-extension; else keep_artifact templates-extension; fi
         timeout-minutes: 3
