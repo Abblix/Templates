@@ -1,8 +1,8 @@
 ---
 name: add-abblix-oidc-server
-description: Adds Abblix OIDC Server 3.1 to an existing ASP.NET Core application so that the application itself becomes an OpenID Connect provider, issuing tokens to its own client applications. Use when asked to "make this app an OpenID Connect provider", "add an OIDC server", "add Abblix OIDC Server", "issue ID tokens from this app" or "let other apps sign in with this app's users". Not for signing users in through an external provider (that is an OpenID Connect client, Microsoft.AspNetCore.Authentication.OpenIdConnect), and not for starting a new project, which the abblix-oidc-server template does.
+description: Adds Abblix OIDC Server 3.2 to an existing ASP.NET Core application so that the application itself becomes an OpenID Connect provider, issuing tokens to its own client applications. Use when asked to "make this app an OpenID Connect provider", "add an OIDC server", "add Abblix OIDC Server", "issue ID tokens from this app" or "let other apps sign in with this app's users". Not for signing users in through an external provider (that is an OpenID Connect client, Microsoft.AspNetCore.Authentication.OpenIdConnect), and not for starting a new project, which the abblix-oidc-server template does.
 license: MIT
-compatibility: ASP.NET Core on .NET 11 with Abblix OIDC Server 3.1 (NuGet packages Abblix.OIDC.Server.MVC or Abblix.OIDC.Server.MinimalAPI)
+compatibility: ASP.NET Core on .NET 11 with Abblix OIDC Server 3.2 (NuGet packages Abblix.OIDC.Server.MVC or Abblix.OIDC.Server.MinimalAPI)
 ---
 
 # Add Abblix OIDC Server to an existing ASP.NET Core application
@@ -64,17 +64,17 @@ Before editing, find out and note:
 MVC applications:
 
 ```shell
-dotnet add package Abblix.OIDC.Server.MVC --version 3.1.0
+dotnet add package Abblix.OIDC.Server.MVC --version 3.2.0
 ```
 
 Minimal API applications:
 
 ```shell
-dotnet add package Abblix.OIDC.Server.MinimalAPI --version 3.1.0
+dotnet add package Abblix.OIDC.Server.MinimalAPI --version 3.2.0
 ```
 
 Each pulls in `Abblix.OIDC.Server`, `Abblix.OIDC`, `Abblix.JWT`, `Abblix.DependencyInjection` and
-`Abblix.Utils`. Use the newest 3.x the feed offers if it is later than 3.1.0.
+`Abblix.Utils`. Use the newest 3.x the feed offers if it is later than 3.2.0.
 
 ## Step 2: register the services
 

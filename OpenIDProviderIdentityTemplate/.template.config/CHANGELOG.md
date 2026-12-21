@@ -2,6 +2,11 @@
 
 What changed in the project that the OpenIDProviderIdentityTemplate creates, version by version. The versions are those of the Abblix.Templates package that ships the template.
 
+## 3.2.0
+
+- The project references Abblix OIDC Server 3.2.0, up from 3.1.0.
+- The project references Microsoft.AspNetCore.Identity.EntityFrameworkCore 11.0.1, up from 11.0.0, which is affected by the denial-of-service advisory GHSA-47j5-f64q-w7xc.
+
 ## 3.1.0
 
 - The project references Abblix OIDC Server 3.1.0, up from 3.0.0. The demo client looks up `test_client` with `IClientInfoProvider.FindClientAsync`, which 3.1 has in place of `TryFindClientAsync`.
