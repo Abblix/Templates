@@ -640,6 +640,12 @@ jobs:
               gh api -X DELETE "repos/$REPOSITORY/actions/artifacts/$id"
             done
             left=$(list_ids "$name")
+            # The listing can lag a delete for a moment, so re-read it a few times before failing.
+            for _ in 1 2 3 4 5; do
+              [ -n "$left" ] || break
+              sleep 5
+              left=$(list_ids "$name")
+            done
             if [ -n "$left" ]; then
               echo "::error title=Artifact cleanup::The $name artifact of this run is still listed after its deletion (ids: $(echo "$left" | tr '[:space:]' ' ')). Both registries are unaffected; re-run this job to delete it again, or leave it to its retention"
               exit 1
