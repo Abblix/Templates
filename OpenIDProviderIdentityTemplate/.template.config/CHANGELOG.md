@@ -2,6 +2,10 @@
 
 What changed in the project that the OpenIDProviderIdentityTemplate creates, version by version. The versions are those of the Abblix.Templates package that ships the template.
 
+## 3.2.1
+
+- The client assets build with Vite 8.3.8, up from 8.3.6, which is affected by the remote code execution advisory GHSA-p4f5-76q4-ffq7.
+
 ## 3.2.0
 
 - The project references Abblix OIDC Server 3.2.0, up from 3.1.0.
